@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Přehled žádostí</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700;800&family=Open+Sans:wght@400;600&display=swap">
+<style>
+/* VOICE: friendly, reliable colleague; calm HR paperwork done properly.
+   IDEA: a La Fresca personnel slip: one column, the chosen benefit unfolds, the others stay folded.
+   PICTURE: the form itself; three benefit cards that open one at a time.
+   COLOUR and TYPE: LF white, beige #f6e0cd, green #2f6029, black; Montserrat + Open Sans.
+   LAYOUT: brand header with tabs, 720px column, admin list full width. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#121a13);--paper:light-dark(#f6e0cd,#1c271d);--card:light-dark(#ffffff,#18211a);
+  --ink:light-dark(#000000,#f3ece4);--muted:light-dark(#5b5550,#b9b2aa);--line:light-dark(#e6d3c1,#2e3b30);
+  --green:light-dark(#2f6029,#8cc47f);--on-green:light-dark(#ffffff,#0e170f);--soft:light-dark(#eaf1e7,#203320);
+  --bad:light-dark(#a3261f,#f2958e);--bad-bg:light-dark(#fbe6e3,#3a1d1b);--r:12px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Open Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0px)}
+[hidden]{display:none!important}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:env(safe-area-inset-top,0px) max(5vw,16px) 0}
+.brand{display:flex;align-items:center;gap:14px;padding:14px 0 10px;flex-wrap:wrap}
+.lockup{display:flex;align-items:center;gap:12px}
+.lockup img{height:24px;width:auto;display:block}
+:root[data-theme=dark] .lockup img{filter:invert(1)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .lockup img{filter:invert(1)}}
+.lockup i{width:1.5px;height:28px;background:var(--ink)}
+.lockup span{font:700 .62rem/1.25 Montserrat,sans-serif;letter-spacing:.22em;text-transform:uppercase}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:12px}
+nav a{flex:none;border:1px solid var(--line);border-radius:999px;padding:8px 16px;color:var(--ink);text-decoration:none;font:600 .9rem Montserrat,sans-serif;min-height:40px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:var(--green);border-color:var(--green);color:var(--on-green)}
+main{padding:clamp(24px,4vw,48px) max(5vw,16px) 72px}
+.col{max-width:720px;margin:0 auto}
+h1{font:800 clamp(1.8rem,5vw,2.6rem)/1.05 Montserrat,sans-serif;margin:0 0 10px;text-wrap:balance;letter-spacing:-.01em}
+h2{font:800 1.25rem/1.2 Montserrat,sans-serif;margin:0 0 4px}
+.lead{color:var(--muted);margin:0 0 28px;max-width:62ch}
+.sec{background:var(--paper);border-radius:var(--r);padding:clamp(18px,3vw,28px);margin:0 0 18px;border:0}
+.sec>p.hint{margin:0 0 16px;color:var(--muted);font-size:.92rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+.f{display:grid;gap:6px}.f.w{grid-column:1/-1}
+label.l,.l{font:700 .88rem/1.3 Montserrat,sans-serif}
+.req::after{content:"\00a0*";color:var(--bad)}
+.opt{font-weight:400;color:var(--muted)}
+input[type=text],input[type=email],input[type=tel],input[type=date],select,textarea{font:16px "Open Sans",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,.choice:focus-within{outline:2px solid var(--green);outline-offset:2px}
+.choices{display:grid;gap:8px}
+.choice{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;min-height:46px}
+.choice input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--green)}
+.choice:has(input:checked){border-color:var(--green);background:var(--soft)}
+.ben{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-top:10px;overflow:hidden;transition:border-color .2s}
+.ben.on{border-color:var(--green);border-width:2px}
+.ben>label{display:flex;gap:14px;align-items:center;padding:16px 18px;cursor:pointer}
+.ben>label input{width:22px;height:22px;flex:none;accent-color:var(--green)}
+.ben .bt{font:800 1.05rem/1.2 Montserrat,sans-serif;display:block}
+.ben .bs{font-size:.86rem;color:var(--muted)}
+.ben .st{margin-left:auto;font:700 .78rem Montserrat,sans-serif;color:var(--muted);flex:none}
+.ben.on .st{color:var(--green)}
+.ben .body{padding:4px 18px 20px;border-top:1px solid var(--line);display:grid;gap:16px;padding-top:18px;animation:open .25s ease}
+@keyframes open{from{opacity:0;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.btn{font:700 1rem Montserrat,sans-serif;background:var(--green);color:var(--on-green);border:0;border-radius:999px;padding:14px 26px;min-height:48px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--green);border:1.5px solid var(--green);padding:10px 18px;min-height:44px;font-size:.9rem}
+.btn:disabled{opacity:.55;cursor:default}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.msg{font-size:.95rem}.msg.err{color:var(--bad)}
+.note{font-size:.85rem;color:var(--muted)}
+.banner{border-radius:var(--r);padding:14px 18px;margin-bottom:18px;background:var(--bad-bg);color:var(--bad)}
+.done{background:var(--soft);border-radius:var(--r);padding:28px;text-align:left}
+.done h2{color:var(--green)}
+.list{display:grid;gap:10px}
+.item{background:var(--paper);border-radius:var(--r);padding:14px 18px}
+.item summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;list-style:none;min-height:30px}
+.item summary::-webkit-details-marker{display:none}
+.item summary b{font-family:Montserrat,sans-serif}
+.pill{font:700 .74rem Montserrat,sans-serif;border-radius:999px;padding:2px 10px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
+.pill.nova{background:var(--green);color:var(--on-green);border-color:var(--green)}
+dl{display:grid;grid-template-columns:minmax(0,15em) 1fr;gap:4px 14px;margin:12px 0 0;font-size:.9rem}
+dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
+@media (max-width:560px){dl{grid-template-columns:1fr}dd{margin-bottom:6px}.lockup span{display:none}}
+.wide{max-width:1240px;margin:0 auto}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px;align-items:center}
+.filters select,.filters input{width:auto;flex:1 1 180px;max-width:280px}
+.filters .cnt{margin-left:auto;color:var(--muted);font-size:.9rem}
+.empty{padding:28px;text-align:center;color:var(--muted);background:var(--paper);border-radius:var(--r)}
+a{color:var(--green)}
+header nav{display:none}
+.grp a{flex:none;border:1px solid var(--line);border-radius:999px;padding:8px 16px;color:var(--ink);text-decoration:none;font:600 .9rem Montserrat,sans-serif;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+.grp a[aria-current=page]{background:var(--green);border-color:var(--green);color:var(--on-green)}.grp a[aria-current=page] .opt{color:inherit}
+.brand .ttl{font:700 .95rem Montserrat,sans-serif;border-left:1px solid var(--line);padding-left:14px}
+.brand .side{margin-left:auto;font-size:.88rem}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,124px),1fr));gap:10px;margin:0 0 22px}
+.kpi{background:var(--paper);border-radius:var(--r);padding:14px 16px}
+.kpi .v{font:800 clamp(1.6rem,4vw,2.2rem)/1.1 Montserrat,sans-serif;font-variant-numeric:tabular-nums}
+.kpi .k{font-size:.85rem;color:var(--muted)}
+.kpi.hi{background:var(--green);color:var(--on-green)}.kpi.hi .k{color:inherit;opacity:.85}
+.sums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:0 0 28px}
+.sum{border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.sum h3{font:800 1rem Montserrat,sans-serif;margin:0 0 10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 2.2em;gap:2px 10px;align-items:center;font-size:.9rem;margin-bottom:8px}
+.row .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .n{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.row .b{grid-column:1/-1;height:6px;border-radius:3px;background:var(--paper)}
+.row .b i{display:block;height:100%;border-radius:3px;background:var(--green)}
+.sum .more{max-height:300px;overflow-y:auto;padding-right:4px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 .78rem Montserrat,sans-serif;background:var(--paper);white-space:nowrap}
+td.nw{white-space:nowrap}
+tr.det td{background:var(--soft)}
+tr:last-child td{border-bottom:0}
+.lnk{background:none;border:0;color:var(--green);font:600 .88rem "Open Sans",sans-serif;cursor:pointer;padding:6px 0;min-height:32px;text-decoration:underline}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px 3px 8.5em}.stack td::before{content:attr(data-l);float:left;width:7.5em;margin-left:-7.5em;color:var(--muted);font-size:.82rem}.stack td:empty{display:none}tr.det td{padding-left:12px}tr.det td::before{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="lockup" role="img" aria-label="La Fresca Cantina &amp; Café"><img src="/lf-wordmark.png" alt=""><i></i><span>Cantina<br>&amp; Café</span></div><span class="ttl">Přehled žádostí o benefity</span><button class="side btn ghost" type="button" id="logout" hidden>Odhlásit</button></div>
+</header>
+<main>
+<section id="v-login" class="col" hidden>
+  <h1>Přihlášení</h1><p class="lead">Administrace žádostí o zaměstnanecké benefity.</p>
+  <form id="lf" class="sec" novalidate><div class="f"><label class="l" for="pw">Heslo</label><input type="password" id="pw" autocomplete="current-password" required style="font:16px 'Open Sans',sans-serif;border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px;background:var(--card);color:var(--ink)"></div>
+  <div class="bar" style="margin-top:16px"><button class="btn" type="submit" id="lbtn">Přihlásit</button><span class="msg err" id="lmsg" role="status"></span></div></form>
+</section>
+<section id="v-odpovedi" class="wide" hidden>
+  <h1>Přehled žádostí</h1><p class="lead">Souhrn odeslaných žádostí z dotazníku. Přístup jen s heslem. Žádosti se nikdy nemažou. Filtry mění souhrny i tabulku, CSV otevřeš v Excelu.</p>
+  <p class="note" id="asof"></p>
+  <div id="adm-in">
+  <div class="kpis" id="kpis"></div>
+  <div class="sums" id="sums"></div>
+  <h2 style="margin-bottom:12px">Žádosti podle benefitu</h2>
+  <nav class="grp" id="grp" aria-label="Skupiny žádostí" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:14px"></nav>
+  <div class="filters">
+    <input type="search" id="q" placeholder="Hledat jméno, středisko…" aria-label="Hledat">
+    <select id="ft" aria-label="Typ žádosti"><option value="">Typ: vše</option></select>
+    <select id="fs" aria-label="Stav"><option value="">Stav: vše</option><option>Nová</option><option>Zpracováno</option></select>
+    <button class="btn ghost" type="button" id="csv">Stáhnout CSV</button>
+    <button class="btn ghost" type="button" id="copy">Kopírovat tabulku</button>
+    <span class="cnt" id="cnt"></span>
+  </div>
+  <p class="msg" id="amsg" role="status">Načítám žádosti…</p>
+  <div class="tw"><table class="stack"><thead><tr><th>Odesláno</th><th>Jméno</th><th>Provoz</th><th>Typ</th><th>Benefit</th><th>Termín</th><th>Stav</th><th></th></tr></thead><tbody id="all"></tbody></table></div>
+  </div>
+</section>
+</main>
+<script>
+{
+const TYP=['Nová žádost o benefit','Změna stávajícího produktu','Ukončení čerpání benefitu'];
+const TERM=[['1. 1.',12],['1. 4.',3],['1. 7.',6],['1. 10.',9]];
+const AKT=['MultiSport','Penzijní připojištění nebo doplňkové penzijní spoření','DIP','Nečerpám'];
+const BEN={
+  ms:{t:'MultiSport karta',s:'Sport a pohyb, cena karty se sníží o příspěvek'},
+  pp:{t:'Penzijní připojištění nebo doplňkové penzijní spoření',s:'Příspěvek pošleme na tvou penzijní smlouvu'},
+  dip:{t:'DIP – dlouhodobý investiční produkt',s:'Příspěvek pošleme na tvůj DIP'}
+};
+const POD=[
+  ['zkusebni','Potvrzuji, že jsem ukončil/a zkušební dobu.',0],
+  ['neukoncuji','Potvrzuji, že nejsem v procesu ukončování pracovního poměru.',0],
+  ['castka','Beru na vědomí, že příspěvek činí aktuálně 300 Kč měsíčně.',0],
+  ['jeden','Beru na vědomí, že je možné čerpat pouze jeden z nabízených benefitů současně.',0],
+  ['terminy','Beru na vědomí, že zahájení nebo změna benefitu je možná pouze k termínům 1. 1., 1. 4., 1. 7. nebo 1. 10.',0],
+  ['udaje','Potvrzuji, že mnou uvedené údaje jsou správné a že jsem v případě penzijního produktu nebo DIP poskytl/a správné platební údaje určené pro příspěvek zaměstnavatele.',1],
+  ['gdpr','Potvrzuji, že jsem se seznámil/a s informacemi o zpracování osobních údajů souvisejících s administrací zaměstnaneckého benefitu.',1]
+];
+// every stored field, in export order
+const COLS=[['vytvoreno','Odesláno'],['stav','Stav'],['jmeno','Jméno'],['prijmeni','Příjmení'],['email','E-mail'],['telefon','Telefon'],['narozeni','Datum narození'],['stredisko','Středisko / restaurace'],['pozice','Pracovní pozice'],['nastup','Datum nástupu'],['typ','Typ žádosti'],['termin','Termín'],['aktualni','Aktuálně čerpá'],['benefit','Nový benefit'],
+ ['ms_souhlas','MultiSport – souhlas se srážkou'],
+ ['pp_spolecnost','Penzijní společnost'],['pp_typ','Typ produktu'],['pp_smlouva','Číslo smlouvy / účastnické číslo'],['pp_ucet','Číslo účtu (penzijní)'],['pp_banka','Kód banky (penzijní)'],['pp_vs','VS (penzijní)'],['pp_ss','SS (penzijní)'],['pp_soubor','Potvrzení (penzijní)'],
+ ['dip_poskytovatel','Poskytovatel DIP'],['dip_smlouva','Číslo smlouvy / klientské číslo DIP'],['dip_ucet','Číslo účtu (DIP)'],['dip_banka','Kód banky (DIP)'],['dip_vs','VS (DIP)'],['dip_ss','SS / jiný identifikátor (DIP)'],['dip_poznamka','Poznámka pro platbu (DIP)'],['dip_soubor','Smlouva / potvrzení (DIP)'],
+ ['podminky','Potvrzení podmínek'],['gdpr','Ochrana osobních údajů']];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const now=new Date();
+const fmtD=iso=>{if(!iso)return '';const[y,m,d]=String(iso).slice(0,10).split('-');return `${+d}. ${+m}. ${y}`};
+const fmtDT=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleString('cs-CZ',{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'})};
+const files=f=>Array.isArray(f)?f:[];
+const show=(k,v)=>Array.isArray(v)?(k.endsWith('soubor')?v.map(x=>x.name).join(', '):v.join(' | ')):(k==='narozeni'||k==='nastup'?fmtD(v):k==='vytvoreno'?fmtDT(v):(v===true?'Ano':v??''));
+
+
+/* ---------- lists ---------- */
+function detail(z){return `<dl>${COLS.filter(([k])=>z[k]!=null&&z[k]!==''&&!(Array.isArray(z[k])&&!z[k].length)).map(([k,l])=>`<dt>${esc(l)}</dt><dd>${k.endsWith('soubor')?files(z[k]).map(f=>`<a href="/api/admin/soubor?k=${encodeURIComponent(f.key||'')}" target="_blank" rel="noopener">${esc(f.name)}</a>`).join(', '):Array.isArray(z[k])?z[k].map(esc).join('<br>'):esc(show(k,z[k]))}</dd>`).join('')}</dl>`}
+const head=z=>`<b>${esc(z.jmeno)} ${esc(z.prijmeni)}</b><span>${esc(z.benefit||z.typ)}</span><span class="pill">${esc(z.typ)}</span><span class="pill${z.stav==='Nová'?' nova':''}">${esc(z.stav)}</span><span class="note">${esc(fmtDT(z.vytvoreno))} · termín ${esc(z.termin)}</span>`;
+$('ft').insertAdjacentHTML('beforeend',TYP.map(t=>`<option>${esc(t)}</option>`).join(''));
+// groups: each new benefit, plus terminations
+const GRP=[['','Vše',()=>true],...Object.values(BEN).map(b=>[b.t,b.t.split(' – ')[0].replace(' nebo doplňkové penzijní spoření',''),z=>z.typ!==TYP[2]&&z.benefit===b.t]),['end','Ukončení',z=>z.typ===TYP[2]]];
+let G='';const inG=z=>GRP.find(g=>g[0]===G)[2](z);
+const base=()=>{const q=$('q').value.toLowerCase(),t=$('ft').value,s=$('fs').value;
+  return ALL.filter(z=>(!q||[z.jmeno,z.prijmeni,z.stredisko,z.pozice,z.email].join(' ').toLowerCase().includes(q))&&(!t||z.typ===t)&&(!s||z.stav===s))};
+function filtered(){return base().filter(inG)}
+const count=(arr,key)=>{const m=new Map();arr.forEach(z=>{const k=key(z)||'–';m.set(k,(m.get(k)||0)+1)});return [...m].sort((a,b)=>b[1]-a[1]||String(a[0]).localeCompare(String(b[0]),'cs'))};
+const bars=(rows,tot)=>rows.length?rows.map(([k,n])=>`<div class="row"><span class="t" title="${esc(k)}">${esc(k)}</span><span class="n">${n}</span><span class="b"><i style="width:${Math.max(3,Math.round(n/tot*100))}%"></i></span></div>`).join(''):'<p class="note">Zatím nic.</p>';
+const open=new Set();
+function renderAll(){
+  const bs=base(),f=bs.filter(inG),tot=Math.max(1,f.length);
+  
+  $('grp').innerHTML=GRP.map(([k,l,fn])=>`<a href="#odpovedi" data-g="${esc(k)}"${k===G?' aria-current="page"':''}>${esc(l)} <span class="opt">${bs.filter(fn).length}</span></a>`).join('');
+  const nove=f.filter(z=>z.stav==='Nová').length;
+  $('kpis').innerHTML=[['Žádostí celkem',f.length,0],['Nezpracované',nove,1],['Zpracované',f.length-nove,0],...GRP.slice(1).map(([k,l,fn])=>[l,bs.filter(fn).length,0])].map(([l,v,hi])=>`<div class="kpi${hi?' hi':''}"><div class="v">${v}</div><div class="k">${esc(l)}</div></div>`).join('');
+  $('sums').innerHTML=`<div class="sum"><h3>Podle termínu</h3>${bars(count(f,z=>z.termin).sort((a,b)=>TERM.findIndex(t=>t[0]===a[0])-TERM.findIndex(t=>t[0]===b[0])),tot)}</div>
+   <div class="sum"><h3>Podle typu žádosti</h3>${bars(count(f,z=>z.typ),tot)}</div>
+   <div class="sum"><h3>Podle provozu</h3><div class="more">${bars(count(f,z=>z.stredisko),tot)}</div></div>
+   <div class="sum"><h3>Aktuálně čerpaný benefit</h3>${bars(count(f,z=>z.aktualni),tot)}</div>`;
+  $('cnt').textContent=`${f.length} z ${ALL.length}`;
+  const L=['Odesláno','Jméno','Provoz','Typ','Benefit','Termín','Stav',''];
+  $('all').innerHTML=f.length?f.map(z=>{const key=z._uid+'|'+z.id;const td=(i,v,c='')=>`<td data-l="${L[i]}"${c}>${v}</td>`;
+    return `<tr data-u="${esc(z._uid)}" data-id="${esc(z.id)}">${td(0,esc(fmtDT(z.vytvoreno)),' class="nw"')}${td(1,`<b>${esc(z.jmeno)} ${esc(z.prijmeni)}</b>`)}${td(2,esc(z.stredisko))}${td(3,esc(z.typ))}${td(4,esc(z.typ===TYP[2]?'–':z.benefit))}${td(5,esc(z.termin),' class="nw"')}${td(6,`<span class="pill${z.stav==='Nová'?' nova':''}">${esc(z.stav)}</span>`)}${td(7,`<button type="button" class="lnk" data-det="${esc(key)}" aria-expanded="${open.has(key)}">${open.has(key)?'Skrýt':'Detail'}</button>`,' class="nw"')}</tr>`+
+    (open.has(key)?`<tr class="det" data-u="${esc(z._uid)}" data-id="${esc(z.id)}"><td colspan="8"><button type="button" class="btn ghost" data-st="${z.stav==='Nová'?'Zpracováno':'Nová'}">${z.stav==='Nová'?'Označit jako zpracované':'Vrátit mezi nové'}</button>${detail(z)}</td></tr>`:'')}).join(''):`<tr><td colspan="8" class="empty">${ALL.length?'Filtru nic neodpovídá.':'Zatím tu nejsou žádné žádosti.'}</td></tr>`;
+}
+['q','ft','fs'].forEach(id=>$(id).addEventListener('input',renderAll));
+$('grp').addEventListener('click',e=>{const a=e.target.closest('[data-g]');if(!a)return;e.preventDefault();G=a.dataset.g;renderAll()});
+$('all').addEventListener('click',e=>{const d=e.target.closest('[data-det]');if(!d)return;const k=d.dataset.det;open.has(k)?open.delete(k):open.add(k);renderAll()});
+$('all').addEventListener('click',async e=>{const b=e.target.closest('[data-st]');if(!b)return;
+  const id=b.closest('[data-id]').dataset.id;b.disabled=true;
+  try{const r=await api('/api/admin/stav',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,stav:b.dataset.st})});const z=ALL.find(x=>x.id===id);if(z)z.stav=r.stav;renderAll()}
+  catch(err){b.disabled=false;$('amsg').textContent='Stav se nepodařilo změnit.'}});
+function table(sep){const cell=v=>{v=String(v??'').replace(/\r?\n/g,' ');return sep===';'&&/[;"]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v.replace(/\t/g,' ')};
+  return [COLS.map(c=>cell(c[1])).join(sep),...filtered().map(z=>COLS.map(([k])=>cell(show(k,z[k]))).join(sep))].join('\r\n')}
+$('csv').addEventListener('click',()=>{const u=URL.createObjectURL(new Blob(['\ufeff'+table(';')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=`zadosti-benefity-${new Date().toLocaleDateString('sv')}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(table('\t'));$('amsg').textContent='Tabulka je ve schránce, vlož ji do Excelu nebo Google Sheets.'}catch(e){$('amsg').textContent='Kopírování se nepovedlo.'}});
+
+
+
+let ALL=[];
+async function api(url,opt){const r=await fetch(url,{credentials:'same-origin',...opt});if(r.status===401){view('login');throw new Error('auth')}const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'chyba');return j}
+function view(v){$('v-login').hidden=v!=='login';$('v-odpovedi').hidden=v!=='list';$('logout').hidden=v!=='list';if(v==='login')setTimeout(()=>$('pw').focus(),0)}
+async function load(){$('amsg').textContent='Načítám žádosti…';
+  try{const j=await api('/api/admin/zadosti');ALL=(j.zadosti||[]).sort((a,b)=>String(b.vytvoreno).localeCompare(String(a.vytvoreno)));view('list');$('amsg').textContent='';$('asof').textContent='Načteno '+fmtDT(new Date().toISOString())+'. Nové žádosti uvidíš po obnovení stránky.';renderAll()}
+  catch(e){if(e.message!=='auth')$('amsg').textContent='Žádosti se nepodařilo načíst. Zkus stránku obnovit.'}}
+$('lf').addEventListener('submit',async e=>{e.preventDefault();const m=$('lmsg');m.textContent='';const pw=$('pw').value;if(!pw){m.textContent='Zadej heslo.';return}
+  $('lbtn').disabled=true;
+  try{const r=await fetch('/api/admin/login',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({heslo:pw})});const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||'Přihlášení se nepovedlo.');$('pw').value='';await load()}
+  catch(err){m.textContent=err.message}
+  $('lbtn').disabled=false});
+$('logout').addEventListener('click',async()=>{try{await fetch('/api/admin/logout',{method:'POST',credentials:'same-origin'})}catch(e){}ALL=[];$('all').innerHTML='';view('login')});
+load();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "lafresca-benefity",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "La Fresca – žádost o zaměstnanecké benefity a administrace žádostí (Netlify)",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}

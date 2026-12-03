@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Žádost o benefity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700;800&family=Open+Sans:wght@400;600&display=swap">
+<style>
+/* VOICE: friendly, reliable colleague; calm HR paperwork done properly.
+   IDEA: a La Fresca personnel slip: one column, the chosen benefit unfolds, the others stay folded.
+   PICTURE: the form itself; three benefit cards that open one at a time.
+   COLOUR and TYPE: LF white, beige #f6e0cd, green #2f6029, black; Montserrat + Open Sans.
+   LAYOUT: brand header with tabs, 720px column, admin list full width. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#121a13);--paper:light-dark(#f6e0cd,#1c271d);--card:light-dark(#ffffff,#18211a);
+  --ink:light-dark(#000000,#f3ece4);--muted:light-dark(#5b5550,#b9b2aa);--line:light-dark(#e6d3c1,#2e3b30);
+  --green:light-dark(#2f6029,#8cc47f);--on-green:light-dark(#ffffff,#0e170f);--soft:light-dark(#eaf1e7,#203320);
+  --bad:light-dark(#a3261f,#f2958e);--bad-bg:light-dark(#fbe6e3,#3a1d1b);--r:12px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Open Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0px)}
+[hidden]{display:none!important}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:env(safe-area-inset-top,0px) max(5vw,16px) 0}
+.brand{display:flex;align-items:center;gap:14px;padding:14px 0 10px;flex-wrap:wrap}
+.lockup{display:flex;align-items:center;gap:12px}
+.lockup img{height:24px;width:auto;display:block}
+:root[data-theme=dark] .lockup img{filter:invert(1)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .lockup img{filter:invert(1)}}
+.lockup i{width:1.5px;height:28px;background:var(--ink)}
+.lockup span{font:700 .62rem/1.25 Montserrat,sans-serif;letter-spacing:.22em;text-transform:uppercase}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:12px}
+nav a{flex:none;border:1px solid var(--line);border-radius:999px;padding:8px 16px;color:var(--ink);text-decoration:none;font:600 .9rem Montserrat,sans-serif;min-height:40px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:var(--green);border-color:var(--green);color:var(--on-green)}
+main{padding:clamp(24px,4vw,48px) max(5vw,16px) 72px}
+.col{max-width:720px;margin:0 auto}
+h1{font:800 clamp(1.8rem,5vw,2.6rem)/1.05 Montserrat,sans-serif;margin:0 0 10px;text-wrap:balance;letter-spacing:-.01em}
+h2{font:800 1.25rem/1.2 Montserrat,sans-serif;margin:0 0 4px}
+.lead{color:var(--muted);margin:0 0 28px;max-width:62ch}
+.sec{background:var(--paper);border-radius:var(--r);padding:clamp(18px,3vw,28px);margin:0 0 18px;border:0}
+.sec>p.hint{margin:0 0 16px;color:var(--muted);font-size:.92rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+.f{display:grid;gap:6px}.f.w{grid-column:1/-1}
+label.l,.l{font:700 .88rem/1.3 Montserrat,sans-serif}
+.req::after{content:"\00a0*";color:var(--bad)}
+.opt{font-weight:400;color:var(--muted)}
+input[type=text],input[type=email],input[type=tel],input[type=date],select,textarea{font:16px "Open Sans",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,.choice:focus-within{outline:2px solid var(--green);outline-offset:2px}
+.choices{display:grid;gap:8px}
+.choice{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;min-height:46px}
+.choice input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--green)}
+.choice:has(input:checked){border-color:var(--green);background:var(--soft)}
+.ben{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-top:10px;overflow:hidden;transition:border-color .2s}
+.ben.on{border-color:var(--green);border-width:2px}
+.ben>label{display:flex;gap:14px;align-items:center;padding:16px 18px;cursor:pointer}
+.ben>label input{width:22px;height:22px;flex:none;accent-color:var(--green)}
+.ben .bt{font:800 1.05rem/1.2 Montserrat,sans-serif;display:block}
+.ben .bs{font-size:.86rem;color:var(--muted)}
+.ben .st{margin-left:auto;font:700 .78rem Montserrat,sans-serif;color:var(--muted);flex:none}
+.ben.on .st{color:var(--green)}
+.ben .body{padding:4px 18px 20px;border-top:1px solid var(--line);display:grid;gap:16px;padding-top:18px;animation:open .25s ease}
+@keyframes open{from{opacity:0;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.btn{font:700 1rem Montserrat,sans-serif;background:var(--green);color:var(--on-green);border:0;border-radius:999px;padding:14px 26px;min-height:48px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--green);border:1.5px solid var(--green);padding:10px 18px;min-height:44px;font-size:.9rem}
+.btn:disabled{opacity:.55;cursor:default}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.msg{font-size:.95rem}.msg.err{color:var(--bad)}
+.note{font-size:.85rem;color:var(--muted)}
+.banner{border-radius:var(--r);padding:14px 18px;margin-bottom:18px;background:var(--bad-bg);color:var(--bad)}
+.done{background:var(--soft);border-radius:var(--r);padding:28px;text-align:left}
+.done h2{color:var(--green)}
+.list{display:grid;gap:10px}
+.item{background:var(--paper);border-radius:var(--r);padding:14px 18px}
+.item summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;list-style:none;min-height:30px}
+.item summary::-webkit-details-marker{display:none}
+.item summary b{font-family:Montserrat,sans-serif}
+.pill{font:700 .74rem Montserrat,sans-serif;border-radius:999px;padding:2px 10px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
+.pill.nova{background:var(--green);color:var(--on-green);border-color:var(--green)}
+dl{display:grid;grid-template-columns:minmax(0,15em) 1fr;gap:4px 14px;margin:12px 0 0;font-size:.9rem}
+dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
+@media (max-width:560px){dl{grid-template-columns:1fr}dd{margin-bottom:6px}.lockup span{display:none}}
+.wide{max-width:1240px;margin:0 auto}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px;align-items:center}
+.filters select,.filters input{width:auto;flex:1 1 180px;max-width:280px}
+.filters .cnt{margin-left:auto;color:var(--muted);font-size:.9rem}
+.empty{padding:28px;text-align:center;color:var(--muted);background:var(--paper);border-radius:var(--r)}
+a{color:var(--green)}
+header nav{display:none}
+.grp a{flex:none;border:1px solid var(--line);border-radius:999px;padding:8px 16px;color:var(--ink);text-decoration:none;font:600 .9rem Montserrat,sans-serif;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+.grp a[aria-current=page]{background:var(--green);border-color:var(--green);color:var(--on-green)}.grp a[aria-current=page] .opt{color:inherit}
+.brand .ttl{font:700 .95rem Montserrat,sans-serif;border-left:1px solid var(--line);padding-left:14px}
+.brand .side{margin-left:auto;font-size:.88rem}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,124px),1fr));gap:10px;margin:0 0 22px}
+.kpi{background:var(--paper);border-radius:var(--r);padding:14px 16px}
+.kpi .v{font:800 clamp(1.6rem,4vw,2.2rem)/1.1 Montserrat,sans-serif;font-variant-numeric:tabular-nums}
+.kpi .k{font-size:.85rem;color:var(--muted)}
+.kpi.hi{background:var(--green);color:var(--on-green)}.kpi.hi .k{color:inherit;opacity:.85}
+.sums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:0 0 28px}
+.sum{border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.sum h3{font:800 1rem Montserrat,sans-serif;margin:0 0 10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 2.2em;gap:2px 10px;align-items:center;font-size:.9rem;margin-bottom:8px}
+.row .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .n{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.row .b{grid-column:1/-1;height:6px;border-radius:3px;background:var(--paper)}
+.row .b i{display:block;height:100%;border-radius:3px;background:var(--green)}
+.sum .more{max-height:300px;overflow-y:auto;padding-right:4px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 .78rem Montserrat,sans-serif;background:var(--paper);white-space:nowrap}
+td.nw{white-space:nowrap}
+tr.det td{background:var(--soft)}
+tr:last-child td{border-bottom:0}
+.lnk{background:none;border:0;color:var(--green);font:600 .88rem "Open Sans",sans-serif;cursor:pointer;padding:6px 0;min-height:32px;text-decoration:underline}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px 3px 8.5em}.stack td::before{content:attr(data-l);float:left;width:7.5em;margin-left:-7.5em;color:var(--muted);font-size:.82rem}.stack td:empty{display:none}tr.det td{padding-left:12px}tr.det td::before{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="lockup" role="img" aria-label="La Fresca Cantina &amp; Café"><img src="lf-wordmark.png" alt=""><i></i><span>Cantina<br>&amp; Café</span></div></div>
+  <nav aria-label="Části">
+    <a href="#zadost" id="t-zadost">Nová žádost</a>
+  </nav>
+</header>
+
+<main>
+<!-- ============ FORM ============ -->
+<section id="v-zadost" class="col">
+  <h1>Žádost o zaměstnanecké benefity</h1>
+  <p class="lead">Formulář pro podání, změnu nebo ukončení čerpání firemních benefitů. Vyplň osobní údaje, typ žádosti a pak zaškrtni benefit. Rozbalí se jen ta část, kterou se tebe týká.</p>
+  
+  <form id="f" novalidate>
+    <div aria-hidden="true" style="position:absolute;left:-9999px"><label>Nevyplňuj<input type="text" name="web" tabindex="-1" autocomplete="off"></label></div>
+    <fieldset class="sec"><h2>Osobní údaje</h2><p class="hint">Údaje použijeme jen pro administraci benefitu.</p>
+      <div class="grid">
+        <div class="f"><label class="l req" for="jmeno">Jméno</label><input type="text" id="jmeno" name="jmeno" required autocomplete="given-name"></div>
+        <div class="f"><label class="l req" for="prijmeni">Příjmení</label><input type="text" id="prijmeni" name="prijmeni" required autocomplete="family-name"></div>
+        <div class="f"><label class="l req" for="email">E-mail</label><input type="email" id="email" name="email" required autocomplete="email"></div>
+        <div class="f"><label class="l req" for="telefon">Kontaktní telefon</label><input type="tel" id="telefon" name="telefon" required autocomplete="tel" placeholder="+420 …"></div>
+        <div class="f"><label class="l req" for="narozeni">Datum narození</label><input type="date" id="narozeni" name="narozeni" required></div>
+        <div class="f"><label class="l req" for="nastup">Datum nástupu</label><input type="date" id="nastup" name="nastup" required></div>
+        <div class="f"><label class="l req" for="stredisko">Provoz (středisko nebo restaurace)</label><select id="stredisko" name="stredisko" required><option value="">Vyber…</option></select></div>
+        <div class="f"><label class="l req" for="pozice">Pracovní pozice</label><input type="text" id="pozice" name="pozice" required></div>
+      </div>
+    </fieldset>
+
+    <fieldset class="sec"><h2>Žádost</h2>
+      <div class="grid" style="gap:22px">
+        <div class="f w"><span class="l req" id="lb-typ">Typ žádosti</span><div class="choices" role="radiogroup" aria-labelledby="lb-typ" id="c-typ"></div></div>
+        <div class="f w"><span class="l req" id="lb-termin">Požadovaný termín změny nebo zahájení</span><div class="choices" role="radiogroup" aria-labelledby="lb-termin" id="c-termin"></div></div>
+        <div class="f w"><span class="l req" id="lb-akt">Jaký benefit aktuálně čerpáš?</span><div class="choices" role="radiogroup" aria-labelledby="lb-akt" id="c-akt"></div></div>
+      </div>
+    </fieldset>
+
+    <fieldset class="sec" id="s-ben"><h2 class="req" style="display:inline">Na co chceš využít příspěvek zaměstnavatele 300 Kč měsíčně?</h2>
+      <p class="hint" style="margin-top:6px">Zaškrtni jeden benefit. Vyplňuješ jen jeho část, ostatní zůstanou zabalené.</p>
+      <div id="bens"></div>
+    </fieldset>
+
+    <fieldset class="sec"><h2>Potvrzení</h2><p class="hint">Zaškrtni prosím všechna potvrzení.</p>
+      <div class="choices" id="c-pod"></div>
+    </fieldset>
+
+    <div class="bar"><button class="btn" type="submit" id="send">Odeslat žádost</button><span class="msg" id="msg" role="status"></span></div>
+  </form>
+  <div id="ok" class="done" hidden tabindex="-1"><h2>Děkujeme, žádost je odeslaná</h2><p>Uložili jsme ji a předáme ke zpracování. Kdyby bylo potřeba něco doplnit, ozveme se ti.</p><button class="btn ghost" type="button" id="again">Vyplnit další žádost</button></div>
+</section>
+
+</main>
+
+<script>
+{
+const STRED=["1 – Základna KV", "3 – Witte Nejdek", "4 – Witte Ostrov", "6 – Lear I", "8 – Synthomer", "10 – ČSOB", "11 – Tchibo", "14 – ČEZ Prunéřov", "15 – Magistrát KV", "16 – ZF Electronics", "17 – ČT", "29 – Lear II", "31 – Amphenol", "32 – Pragoprojekt", "40 – Oregon", "42 – UK FTVS", "43 – Filadelfie", "44 – ČEZ Tušimice", "47 – RFE", "49 – UHKT", "50 – JSP", "51 – Allianz", "53 – Kion Dematic", "55 – Aero", "59 – Kion Pohony", "60 – Teva", "64 – Ideal II", "65 – Enterprise", "66 – Benteler", "67 – Woco", "69 – Ton", "70 – Yokohama", "71 – Veolia", "73 – Hanon", "74 – OP mobility", "75 – Orchard", "76 – Bobcat", "77 – STC", "78 – Veolia MS", "79 – ZF Aftermarket", "80 – Bekaert I", "81 – Zentiva", "82 – Cromodora", "83 – Tymphany", "84 – Semperflex", "85 – Bekaert II", "86 – Gestamp", "87 – Thermofisher", "88 – Czechcont", "89 – VVUU", "90 – Orifarm", "91 – GBenedikt", "92 – KOS", "93 – ČEPS", "94 – Kiswire", "95 – Iveco", "Administrativa"];
+const TYP=['Nová žádost o benefit','Změna stávajícího produktu','Ukončení čerpání benefitu'];
+const TERM=[['1. 1.',12],['1. 4.',3],['1. 7.',6],['1. 10.',9]];
+const AKT=['MultiSport','Penzijní připojištění nebo doplňkové penzijní spoření','DIP','Nečerpám'];
+const BEN={
+  ms:{t:'MultiSport karta',s:'Sport a pohyb, cena karty se sníží o příspěvek'},
+  pp:{t:'Penzijní připojištění nebo doplňkové penzijní spoření',s:'Příspěvek pošleme na tvou penzijní smlouvu'},
+  dip:{t:'DIP – dlouhodobý investiční produkt',s:'Příspěvek pošleme na tvůj DIP'}
+};
+const POD=[
+  ['zkusebni','Potvrzuji, že jsem ukončil/a zkušební dobu.',0],
+  ['neukoncuji','Potvrzuji, že nejsem v procesu ukončování pracovního poměru.',0],
+  ['castka','Beru na vědomí, že příspěvek činí aktuálně 300 Kč měsíčně.',0],
+  ['jeden','Beru na vědomí, že je možné čerpat pouze jeden z nabízených benefitů současně.',0],
+  ['terminy','Beru na vědomí, že zahájení nebo změna benefitu je možná pouze k termínům 1. 1., 1. 4., 1. 7. nebo 1. 10.',0],
+  ['udaje','Potvrzuji, že mnou uvedené údaje jsou správné a že jsem v případě penzijního produktu nebo DIP poskytl/a správné platební údaje určené pro příspěvek zaměstnavatele.',1],
+  ['gdpr','Potvrzuji, že jsem se seznámil/a s informacemi o zpracování osobních údajů souvisejících s administrací zaměstnaneckého benefitu.',1]
+];
+// every stored field, in export order
+const COLS=[['vytvoreno','Odesláno'],['stav','Stav'],['jmeno','Jméno'],['prijmeni','Příjmení'],['email','E-mail'],['telefon','Telefon'],['narozeni','Datum narození'],['stredisko','Středisko / restaurace'],['pozice','Pracovní pozice'],['nastup','Datum nástupu'],['typ','Typ žádosti'],['termin','Termín'],['aktualni','Aktuálně čerpá'],['benefit','Nový benefit'],
+ ['ms_souhlas','MultiSport – souhlas se srážkou'],
+ ['pp_spolecnost','Penzijní společnost'],['pp_typ','Typ produktu'],['pp_smlouva','Číslo smlouvy / účastnické číslo'],['pp_ucet','Číslo účtu (penzijní)'],['pp_banka','Kód banky (penzijní)'],['pp_vs','VS (penzijní)'],['pp_ss','SS (penzijní)'],['pp_soubor','Potvrzení (penzijní)'],
+ ['dip_poskytovatel','Poskytovatel DIP'],['dip_smlouva','Číslo smlouvy / klientské číslo DIP'],['dip_ucet','Číslo účtu (DIP)'],['dip_banka','Kód banky (DIP)'],['dip_vs','VS (DIP)'],['dip_ss','SS / jiný identifikátor (DIP)'],['dip_poznamka','Poznámka pro platbu (DIP)'],['dip_soubor','Smlouva / potvrzení (DIP)'],
+ ['podminky','Potvrzení podmínek'],['gdpr','Ochrana osobních údajů']];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const now=new Date();
+const fmtD=iso=>{if(!iso)return '';const[y,m,d]=String(iso).slice(0,10).split('-');return `${+d}. ${+m}. ${y}`};
+const fmtDT=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleString('cs-CZ',{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'})};
+const files=f=>Array.isArray(f)?f:[];
+const show=(k,v)=>Array.isArray(v)?(k.endsWith('soubor')?v.map(x=>x.name).join(', '):v.join(' | ')):(k==='narozeni'||k==='nastup'?fmtD(v):k==='vytvoreno'?fmtDT(v):(v===true?'Ano':v??''));
+
+/* ---------- build form ---------- */
+STRED.forEach(s=>$('stredisko').insertAdjacentHTML('beforeend',`<option>${esc(s)}</option>`));
+const radio=(name,val,label,extra='')=>`<label class="choice"><input type="radio" name="${name}" value="${esc(val)}" required ${extra}><span>${label}</span></label>`;
+$('c-typ').innerHTML=TYP.map(t=>radio('typ',t,esc(t))).join('');
+// next term whose deadline (25th of the month before) has not passed is pre-selected
+let first=null;
+$('c-termin').innerHTML=TERM.map(([t,m],i)=>{const dl=`25. ${m}.`;const y=now.getFullYear();const open=new Date(y,m-1,25,23,59)>=now;if(open&&first===null)first=i;return radio('termin',t,`<b>${t}</b> <span class="opt">– žádost musí být vyplněna nejpozději do ${dl}</span>`,'data-i="'+i+'"')}).join('');
+if(first===null)first=0;
+$('c-termin').querySelector(`[data-i="${first}"]`).checked=true;
+$('c-akt').innerHTML=AKT.map(t=>radio('aktualni',t,esc(t))).join('');
+const fld=(id,label,req,ex='')=>`<div class="f"><label class="l${req?' req':''}" for="${id}">${label}${req?'':' <span class="opt">(nepovinné)</span>'}</label><input type="text" id="${id}" name="${id}" ${req?'required':''} ${ex}></div>`;
+const ACC='inputmode="numeric" pattern="(\\d{1,6}-)?\\d{2,10}" placeholder="např. 19-123456789" title="Číslo účtu bez kódu banky"';
+const BANK='inputmode="numeric" pattern="\\d{4}" maxlength="4" placeholder="0800" title="Čtyřmístný kód banky"';
+const SYM='inputmode="numeric" pattern="\\d{1,10}" maxlength="10" title="Nejvýš 10 číslic"';
+const upl=(id,label)=>`<div class="f"><label class="l" for="${id}">${label} <span class="opt">(PDF nebo fotka, všechny přílohy dohromady max. 4 MB)</span></label><input type="file" id="${id}" name="${id}" accept="application/pdf,image/*" multiple data-file><span class="note" id="${id}-n"></span></div>`;
+const BODY={
+ ms:`<label class="choice"><input type="checkbox" name="ms_souhlas" value="Ano" required><span class="req">Beru na vědomí, že částka sražená ze mzdy za MultiSport kartu bude ponížená o příspěvek zaměstnavatele ve výši 300 Kč/měsíc.</span></label>`,
+ pp:`${fld('pp_spolecnost','Název penzijní společnosti',1,'placeholder="např. Conseq, NN, Allianz…"')}
+   <div class="f"><span class="l req">Typ produktu penzijního spoření</span><div class="choices">${['Penzijní připojištění se státním příspěvkem','Doplňkové penzijní spoření'].map(t=>radio('pp_typ',t,esc(t))).join('')}</div></div>
+   ${fld('pp_smlouva','Číslo smlouvy nebo účastnické číslo',1)}
+   <div class="grid">${fld('pp_ucet','Číslo účtu pro příspěvek zaměstnavatele',1,ACC)}${fld('pp_banka','Kód banky',1,BANK)}${fld('pp_vs','Variabilní symbol',1,SYM)}${fld('pp_ss','Specifický symbol',0,SYM)}</div>
+   ${upl('pp_soubor','Naskenované potvrzení o aktivaci příspěvku třetí osoby (informace pro zaměstnavatele / potvrzení o uzavření smlouvy)')}`,
+ dip:`${fld('dip_poskytovatel','Název poskytovatele DIP',1)}
+   ${fld('dip_smlouva','Číslo smlouvy nebo klientské číslo DIP',1)}
+   <div class="grid">${fld('dip_ucet','Číslo účtu pro příspěvek DIP',1,ACC)}${fld('dip_banka','Kód banky pro DIP',1,BANK)}${fld('dip_vs','Variabilní symbol pro DIP',1,SYM)}${fld('dip_ss','Specifický symbol nebo jiný identifikátor platby',0)}</div>
+   ${fld('dip_poznamka','Poznámka pro platbu (pokud ji poskytovatel vyžaduje)',0)}
+   ${upl('dip_soubor','Platební instrukce k DIP – naskenovaná kopie smlouvy nebo potvrzení od poskytovatele')}`
+};
+$('bens').innerHTML=Object.entries(BEN).map(([k,b],i)=>`<div class="ben" data-b="${k}"><label><input type="radio" name="benefit" value="${esc(b.t)}" data-k="${k}" required><span><span class="bt">${i+1}. ${esc(b.t)}</span><span class="bs">${esc(b.s)}</span></span><span class="st">Zabaleno</span></label><div class="body" hidden>${BODY[k]}</div></div>`).join('');
+$('c-pod').innerHTML=POD.map(([k,t,always])=>`<label class="choice" data-pod="${always?'all':'start'}"><input type="checkbox" name="${k==='gdpr'?'gdpr':'podminky'}" value="${esc(t)}" required><span>${esc(t)}</span></label>`).join('');
+
+const F=$('f');
+// hidden parts are disabled, so the browser skips their validation and FormData leaves them out
+function setOn(el,on){el.hidden=!on;el.querySelectorAll('input,select,textarea').forEach(i=>i.disabled=!on)}
+function sync(){
+  const typ=(F.querySelector('[name=typ]:checked')||{}).value||'';
+  const end=typ===TYP[2];
+  setOn($('s-ben'),!end);
+  const k=end?null:(F.querySelector('[name=benefit]:checked')||{dataset:{}}).dataset.k;
+  if(!end)F.querySelectorAll('[name=benefit]').forEach(i=>i.disabled=false);
+  document.querySelectorAll('.ben').forEach(b=>{const on=b.dataset.b===k;b.classList.toggle('on',on);b.querySelector('.st').textContent=on?'Vyplňuješ':'Zabaleno';setOn(b.querySelector('.body'),on)});
+  document.querySelectorAll('[data-pod=start]').forEach(l=>setOn(l,!end));
+}
+F.addEventListener('change',e=>{if(e.target.name==='typ'||e.target.name==='benefit'){sync();if(e.target.name==='benefit')e.target.closest('.ben').scrollIntoView({block:'nearest',behavior:'smooth'})}
+  if(e.target.dataset.file!==undefined){const n=$(e.target.id+'-n');n.textContent=[...e.target.files].map(f=>f.name).join(', ')}});
+sync();
+
+/* ---------- submit ---------- */
+const MAXB=4*1024*1024; // Netlify functions accept about 6 MB per request
+F.addEventListener('submit',async e=>{
+  e.preventDefault();const msg=$('msg');msg.className='msg';
+  if(!F.checkValidity()){F.reportValidity();msg.className='msg err';msg.textContent='Doplň prosím označená pole.';return}
+  let size=0;F.querySelectorAll('[data-file]').forEach(i=>{if(!i.disabled)for(const f of i.files)size+=f.size});
+  if(size>MAXB){msg.className='msg err';msg.textContent='Přílohy mají dohromady víc než 4 MB. Zmenši je prosím (např. fotka místo skenu) nebo pošli méně souborů.';return}
+  const btn=$('send');btn.disabled=true;msg.textContent='Odesílám…';
+  try{
+    const r=await fetch('/api/submit',{method:'POST',body:new FormData(F)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.ok)throw new Error(j.error||'');
+    F.reset();$('c-termin').querySelector(`[data-i="${first}"]`).checked=true;sync();
+    document.querySelectorAll('[data-file]').forEach(i=>{const n=$(i.id+'-n');if(n)n.textContent=''});
+    F.hidden=true;$('ok').hidden=false;$('ok').focus();msg.textContent='';
+  }catch(err){msg.className='msg err';msg.textContent=(err&&err.message)||'Žádost se nepodařilo odeslat. Zkontroluj připojení a zkus to prosím znovu.'}
+  btn.disabled=false;
+});
+$('again').addEventListener('click',()=>{F.hidden=false;$('ok').hidden=true;window.scrollTo(0,0)});
+
+
+}
+</script>
+</body>
+</html>
