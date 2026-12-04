@@ -156,11 +156,11 @@ tr:last-child td{border-bottom:0}
     </fieldset>
 
     <fieldset class="sec" id="s-ben"><h2 class="req" style="display:inline">Na co chceš využít příspěvek zaměstnavatele 300 Kč měsíčně?</h2>
-      <p class="hint" style="margin-top:6px">Zaškrtni jeden benefit. Vyplňuješ jen jeho část, ostatní zůstanou zabalené.</p>
+      <p class="hint" style="margin-top:6px">Vyber jen jeden benefit. Více najednou čerpat nejde. Vyplňuješ jen jeho část, ostatní zůstanou zabalené.</p>
       <div id="bens"></div>
     </fieldset>
 
-    <fieldset class="sec"><h2>Potvrzení</h2><p class="hint">Zaškrtni prosím všechna potvrzení.</p>
+    <fieldset class="sec"><h2>Potvrzení</h2><p class="hint">Všechna potvrzení jsou povinná. Bez nich žádost nejde odeslat.</p>
       <div class="choices" id="c-pod"></div>
     </fieldset>
 
@@ -173,10 +173,10 @@ tr:last-child td{border-bottom:0}
 
 <script>
 {
-const STRED=["1 – Základna KV", "3 – Witte Nejdek", "4 – Witte Ostrov", "6 – Lear I", "8 – Synthomer", "10 – ČSOB", "11 – Tchibo", "14 – ČEZ Prunéřov", "15 – Magistrát KV", "16 – ZF Electronics", "17 – ČT", "29 – Lear II", "31 – Amphenol", "32 – Pragoprojekt", "40 – Oregon", "42 – UK FTVS", "43 – Filadelfie", "44 – ČEZ Tušimice", "47 – RFE", "49 – UHKT", "50 – JSP", "51 – Allianz", "53 – Kion Dematic", "55 – Aero", "59 – Kion Pohony", "60 – Teva", "64 – Ideal II", "65 – Enterprise", "66 – Benteler", "67 – Woco", "69 – Ton", "70 – Yokohama", "71 – Veolia", "73 – Hanon", "74 – OP mobility", "75 – Orchard", "76 – Bobcat", "77 – STC", "78 – Veolia MS", "79 – ZF Aftermarket", "80 – Bekaert I", "81 – Zentiva", "82 – Cromodora", "83 – Tymphany", "84 – Semperflex", "85 – Bekaert II", "86 – Gestamp", "87 – Thermofisher", "88 – Czechcont", "89 – VVUU", "90 – Orifarm", "91 – GBenedikt", "92 – KOS", "93 – ČEPS", "94 – Kiswire", "95 – Iveco", "Administrativa"];
+const STRED=["1 – Základna KV", "3 – Witte Nejdek", "4 – Witte Ostrov", "6 – Lear I", "8 – Synthomer", "10 – ČSOB", "11 – Tchibo", "14 – ČEZ Prunéřov", "15 – Magistrát KV", "16 – ZF Electronics", "17 – ČT", "29 – Lear II", "31 – Amphenol", "32 – Pragoprojekt", "40 – Oregon", "42 – UK FTVS", "43 – Filadelfie", "44 – ČEZ Tušimice", "47 – RFE", "49 – UHKT", "50 – JSP", "51 – Allianz", "53 – Kion Dematic", "55 – Aero", "59 – Kion Pohony", "60 – Teva", "64 – Ideal II", "65 – Enterprise", "66 – Benteler", "67 – Woco", "69 – Ton", "70 – Yokohama", "71 – Veolia", "73 – Hanon", "74 – OP mobility", "75 – Orchard", "76 – Bobcat", "77 – STC", "78 – Veolia MS", "79 – ZF Aftermarket", "80 – Bekaert I", "81 – Zentiva", "82 – Cromodora", "83 – Tymphany", "84 – Semperflex", "85 – Bekaert II", "86 – Gestamp", "87 – Thermofisher", "88 – Czechcont", "89 – VVUU", "90 – Orifarm", "91 – GBenedikt", "92 – KOS", "93 – ČEPS", "94 – Kiswire", "95 – Iveco", "Centrála"];
 const TYP=['Nová žádost o benefit','Změna stávajícího produktu','Ukončení čerpání benefitu'];
 const TERM=[['1. 1.',12],['1. 4.',3],['1. 7.',6],['1. 10.',9]];
-const AKT=['MultiSport','Penzijní připojištění nebo doplňkové penzijní spoření','DIP','Nečerpám'];
+const AKT=['Nečerpám žádný benefit','MultiSport','Penzijní připojištění nebo doplňkové penzijní spoření','DIP'];
 const BEN={
   ms:{t:'MultiSport karta',s:'Sport a pohyb, cena karty se sníží o příspěvek'},
   pp:{t:'Penzijní připojištění nebo doplňkové penzijní spoření',s:'Příspěvek pošleme na tvou penzijní smlouvu'},
@@ -256,7 +256,7 @@ sync();
 const MAXB=4*1024*1024; // Netlify functions accept about 6 MB per request
 F.addEventListener('submit',async e=>{
   e.preventDefault();const msg=$('msg');msg.className='msg';
-  if(!F.checkValidity()){F.reportValidity();msg.className='msg err';msg.textContent='Doplň prosím označená pole.';return}
+  if(!F.checkValidity()){const podOk=[...F.querySelectorAll('#c-pod input')].every(i=>i.disabled||i.checked);F.reportValidity();msg.className='msg err';msg.textContent=podOk?'Doplň prosím označená pole.':'Zaškrtni prosím všechna potvrzení. Bez nich žádost nejde odeslat.';return}
   let size=0;F.querySelectorAll('[data-file]').forEach(i=>{if(!i.disabled)for(const f of i.files)size+=f.size});
   if(size>MAXB){msg.className='msg err';msg.textContent='Přílohy mají dohromady víc než 4 MB. Zmenši je prosím (např. fotka místo skenu) nebo pošli méně souborů.';return}
   const btn=$('send');btn.disabled=true;msg.textContent='Odesílám…';

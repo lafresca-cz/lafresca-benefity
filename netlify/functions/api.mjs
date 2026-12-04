@@ -14,7 +14,7 @@ export const config = { path: "/api/*" };
 const MAX_FILES_BYTES = 5 * 1024 * 1024;
 const FILE_TYPES = /^(application\/pdf|image\/(jpeg|png|webp|heic|heif|gif))$/;
 const SESSION_HOURS = 12;
-const STAVY = ["Nová", "Zpracováno"];
+const STAVY = ["Nová", "Rozpracováno", "Zpracováno"];
 const FILE_FIELDS = ["pp_soubor", "dip_soubor"];
 
 const zadosti = () => getStore({ name: "zadosti", consistency: "strong" });
@@ -87,6 +87,10 @@ async function submit(req) {
   for (const k of ["jmeno", "prijmeni", "email", "telefon", "stredisko", "typ", "termin", "gdpr"]) {
     if (!z[k]) return json({ ok: false, error: "Chybí povinné údaje. Zkontroluj prosím formulář." }, 400);
   }
+  // one benefit only, and every confirmation ticked (5 start-only + 1 general for new/changed, 1 for ending)
+  const konec = z.typ === "Ukončení čerpání benefitu";
+  if (!konec && fd.getAll("benefit").length !== 1) return json({ ok: false, error: "Vyber prosím právě jeden benefit." }, 400);
+  if ((z.podminky || []).length !== (konec ? 1 : 6)) return json({ ok: false, error: "Zaškrtni prosím všechna potvrzení." }, 400);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(z.email)) return json({ ok: false, error: "E-mail nevypadá správně." }, 400);
 
   const id = randomUUID();
