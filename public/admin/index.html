@@ -141,7 +141,7 @@ tr:last-child td{border-bottom:0}
   <div class="filters">
     <input type="search" id="q" placeholder="Hledat jméno, středisko…" aria-label="Hledat">
     <select id="ft" aria-label="Typ žádosti"><option value="">Typ: vše</option></select>
-    <select id="fs" aria-label="Stav"><option value="">Stav: vše</option><option>Nová</option><option>Rozpracováno</option><option>Zpracováno</option></select>
+    <select id="fs" aria-label="Stav"><option value="">Stav: vše</option><option value="Nová">Nové</option><option value="Rozpracováno">Rozpracované</option><option value="Zpracováno">Zpracované</option></select>
     <button class="btn ghost" type="button" id="csv">Stáhnout CSV</button>
     <button class="btn ghost" type="button" id="copy">Kopírovat tabulku</button>
     <span class="cnt" id="cnt"></span>
@@ -156,7 +156,9 @@ tr:last-child td{border-bottom:0}
 const STAVY=['Nová','Rozpracováno','Zpracováno'];
 // grouped by status (Nová, Rozpracováno, Zpracováno), newest first within each group
 const byStav=(a,b)=>((STAVY.indexOf(a.stav)+3)%3-(STAVY.indexOf(b.stav)+3)%3)||String(b.vytvoreno).localeCompare(String(a.vytvoreno));
-const pill=s=>`<span class="pill${s==='Nová'?' nova':s==='Rozpracováno'?' roz':''}">${esc(s)}</span>`;
+// stored values stay the same; only the labels people see change
+const LBL={'Nová':'Nové','Rozpracováno':'Rozpracované','Zpracováno':'Zpracované'};const lbl=s=>LBL[s]||s;
+const pill=s=>`<span class="pill${s==='Nová'?' nova':s==='Rozpracováno'?' roz':''}">${esc(lbl(s))}</span>`;
 const TYP=['Nová žádost o benefit','Změna stávajícího produktu','Ukončení čerpání benefitu'];
 const TERM=[['1. 1.',12],['1. 4.',3],['1. 7.',6],['1. 10.',9]];
 const AKT=['Nečerpám žádný benefit','MultiSport','Penzijní připojištění nebo doplňkové penzijní spoření','DIP'];
@@ -186,7 +188,7 @@ const now=new Date();
 const fmtD=iso=>{if(!iso)return '';const[y,m,d]=String(iso).slice(0,10).split('-');return `${+d}. ${+m}. ${y}`};
 const fmtDT=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleString('cs-CZ',{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'})};
 const files=f=>Array.isArray(f)?f:[];
-const show=(k,v)=>Array.isArray(v)?(k.endsWith('soubor')?v.map(x=>x.name).join(', '):v.join(' | ')):(k==='narozeni'||k==='nastup'?fmtD(v):k==='vytvoreno'?fmtDT(v):(v===true?'Ano':v??''));
+const show=(k,v)=>k==='stav'?lbl(v):Array.isArray(v)?(k.endsWith('soubor')?v.map(x=>x.name).join(', '):v.join(' | ')):(k==='narozeni'||k==='nastup'?fmtD(v):k==='vytvoreno'?fmtDT(v):(v===true?'Ano':v??''));
 
 
 /* ---------- lists ---------- */
@@ -216,7 +218,7 @@ function renderAll(){
   const L=['Odesláno','Jméno','Provoz','Typ','Benefit','Termín','Stav',''];
   $('all').innerHTML=f.length?f.map(z=>{const key=z._uid+'|'+z.id;const td=(i,v,c='')=>`<td data-l="${L[i]}"${c}>${v}</td>`;
     return `<tr data-u="${esc(z._uid)}" data-id="${esc(z.id)}">${td(0,esc(fmtDT(z.vytvoreno)),' class="nw"')}${td(1,`<b>${esc(z.jmeno)} ${esc(z.prijmeni)}</b>`)}${td(2,esc(z.stredisko))}${td(3,esc(z.typ))}${td(4,esc(z.typ===TYP[2]?'–':z.benefit))}${td(5,esc(z.termin),' class="nw"')}${td(6,pill(z.stav))}${td(7,`<button type="button" class="lnk" data-det="${esc(key)}" aria-expanded="${open.has(key)}">${open.has(key)?'Skrýt':'Detail'}</button>`,' class="nw"')}</tr>`+
-    (open.has(key)?`<tr class="det" data-u="${esc(z._uid)}" data-id="${esc(z.id)}"><td colspan="8"><div class="stavy" role="group" aria-label="Stav žádosti">${STAVY.map(s=>`<button type="button" class="btn ghost" data-st="${esc(s)}" aria-pressed="${z.stav===s}">${esc(s)}</button>`).join('')}</div>${detail(z)}</td></tr>`:'')}).join(''):`<tr><td colspan="8" class="empty">${ALL.length?'Filtru nic neodpovídá.':'Zatím tu nejsou žádné žádosti.'}</td></tr>`;
+    (open.has(key)?`<tr class="det" data-u="${esc(z._uid)}" data-id="${esc(z.id)}"><td colspan="8"><div class="stavy" role="group" aria-label="Stav žádosti">${STAVY.map(s=>`<button type="button" class="btn ghost" data-st="${esc(s)}" aria-pressed="${z.stav===s}">${esc(lbl(s))}</button>`).join('')}</div>${detail(z)}</td></tr>`:'')}).join(''):`<tr><td colspan="8" class="empty">${ALL.length?'Filtru nic neodpovídá.':'Zatím tu nejsou žádné žádosti.'}</td></tr>`;
 }
 ['q','ft','fs'].forEach(id=>$(id).addEventListener('input',renderAll));
 $('grp').addEventListener('click',e=>{const a=e.target.closest('[data-g]');if(!a)return;e.preventDefault();G=a.dataset.g;renderAll()});
