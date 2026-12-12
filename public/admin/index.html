@@ -79,6 +79,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,.c
 .item summary b{font-family:Montserrat,sans-serif}
 .pill{font:700 .74rem Montserrat,sans-serif;border-radius:999px;padding:2px 10px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
 .pill.nova{background:var(--green);color:var(--on-green);border-color:var(--green)}
+.stavy .del{margin-left:auto;color:#a3261c;border-color:#a3261c}
 .pill.roz{background:#f6e0cd;border-color:#e8c9ad}
 .stavy{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.stavy .btn[aria-pressed=true]{background:var(--green);color:var(--on-green);border-color:var(--green)}
 dl{display:grid;grid-template-columns:minmax(0,15em) 1fr;gap:4px 14px;margin:12px 0 0;font-size:.9rem}
@@ -218,11 +219,17 @@ function renderAll(){
   const L=['Odesláno','Jméno','Provoz','Typ','Benefit','Termín','Stav',''];
   $('all').innerHTML=f.length?f.map(z=>{const key=z._uid+'|'+z.id;const td=(i,v,c='')=>`<td data-l="${L[i]}"${c}>${v}</td>`;
     return `<tr data-u="${esc(z._uid)}" data-id="${esc(z.id)}">${td(0,esc(fmtDT(z.vytvoreno)),' class="nw"')}${td(1,`<b>${esc(z.jmeno)} ${esc(z.prijmeni)}</b>`)}${td(2,esc(z.stredisko))}${td(3,esc(z.typ))}${td(4,esc(z.typ===TYP[2]?'–':z.benefit))}${td(5,esc(z.termin),' class="nw"')}${td(6,pill(z.stav))}${td(7,`<button type="button" class="lnk" data-det="${esc(key)}" aria-expanded="${open.has(key)}">${open.has(key)?'Skrýt':'Detail'}</button>`,' class="nw"')}</tr>`+
-    (open.has(key)?`<tr class="det" data-u="${esc(z._uid)}" data-id="${esc(z.id)}"><td colspan="8"><div class="stavy" role="group" aria-label="Stav žádosti">${STAVY.map(s=>`<button type="button" class="btn ghost" data-st="${esc(s)}" aria-pressed="${z.stav===s}">${esc(lbl(s))}</button>`).join('')}</div>${detail(z)}</td></tr>`:'')}).join(''):`<tr><td colspan="8" class="empty">${ALL.length?'Filtru nic neodpovídá.':'Zatím tu nejsou žádné žádosti.'}</td></tr>`;
+    (open.has(key)?`<tr class="det" data-u="${esc(z._uid)}" data-id="${esc(z.id)}"><td colspan="8"><div class="stavy" role="group" aria-label="Stav žádosti">${STAVY.map(s=>`<button type="button" class="btn ghost" data-st="${esc(s)}" aria-pressed="${z.stav===s}">${esc(lbl(s))}</button>`).join('')}<button type="button" class="btn ghost del" data-del>Smazat</button></div>${detail(z)}</td></tr>`:'')}).join(''):`<tr><td colspan="8" class="empty">${ALL.length?'Filtru nic neodpovídá.':'Zatím tu nejsou žádné žádosti.'}</td></tr>`;
 }
 ['q','ft','fs'].forEach(id=>$(id).addEventListener('input',renderAll));
 $('grp').addEventListener('click',e=>{const a=e.target.closest('[data-g]');if(!a)return;e.preventDefault();G=a.dataset.g;renderAll()});
 $('all').addEventListener('click',e=>{const d=e.target.closest('[data-det]');if(!d)return;const k=d.dataset.det;open.has(k)?open.delete(k):open.add(k);renderAll()});
+$('all').addEventListener('click',async e=>{const d=e.target.closest('[data-del]');if(!d)return;
+  const id=d.closest('[data-id]').dataset.id,z=ALL.find(x=>x.id===id);if(!z)return;
+  if(!confirm(`Smazat žádost: ${z.jmeno} ${z.prijmeni} (${fmtDT(z.vytvoreno)})?\n\nZ přehledu zmizí. Neztratí se úplně: přesune se do koše na serveru a dá se obnovit.`))return;
+  d.disabled=true;
+  try{await api('/api/admin/smazat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});ALL=ALL.filter(x=>x.id!==id);renderAll();$('amsg').textContent='Žádost je smazaná (v koši na serveru).'}
+  catch(err){d.disabled=false;$('amsg').textContent='Žádost se nepodařilo smazat.'}});
 $('all').addEventListener('click',async e=>{const b=e.target.closest('[data-st]');if(!b)return;
   const id=b.closest('[data-id]').dataset.id;b.disabled=true;
   try{const r=await api('/api/admin/stav',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,stav:b.dataset.st})});const z=ALL.find(x=>x.id===id);if(z)z.stav=r.stav;renderAll()}
