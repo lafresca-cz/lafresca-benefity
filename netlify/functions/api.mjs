@@ -5,7 +5,6 @@
 //          GET  /api/admin/zadosti             – all requests
 //          POST /api/admin/stav                – {id, stav} set status
 //          GET  /api/admin/soubor?k=<key>      – download an attachment
-//          POST /api/admin/smazat              – {id} move a request to the trash (store "kos"), never a hard delete
 // Requests are never deleted: every submission gets its own unique key.
 import { getStore } from "@netlify/blobs";
 import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
@@ -20,7 +19,6 @@ const FILE_FIELDS = ["pp_soubor", "dip_soubor"];
 
 const zadosti = () => getStore({ name: "zadosti", consistency: "strong" });
 const prilohy = () => getStore({ name: "prilohy", consistency: "strong" });
-const kos = () => getStore({ name: "kos", consistency: "strong" });
 const meta = () => getStore({ name: "meta", consistency: "strong" });
 
 const json = (data, status = 200, headers = {}) =>
@@ -181,21 +179,6 @@ export default async (req) => {
     z.zmeneno = new Date().toISOString();
     await store.setJSON(z.key, z);
     return json({ ok: true, stav: z.stav });
-  }
-
-  if (path === "/api/admin/smazat" && m === "POST") {
-    let body = {};
-    try { body = await req.json(); } catch {}
-    const store = zadosti();
-    const z = (await listAll()).find((x) => x.id === body.id);
-    if (!z) return json({ error: "Žádost nenalezena." }, 404);
-    // copy to the trash first and check it is there; only then take it out of the list
-    const k = kos();
-    await k.setJSON(z.key, { ...z, smazano: new Date().toISOString() });
-    const back = await k.get(z.key, { type: "json" });
-    if (!back || back.id !== z.id) return json({ error: "Žádost se nepodařilo přesunout do koše." }, 500);
-    await store.delete(z.key);
-    return json({ ok: true });
   }
 
   if (path === "/api/admin/soubor" && m === "GET") {
