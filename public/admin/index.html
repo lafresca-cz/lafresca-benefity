@@ -79,6 +79,9 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,.c
 .item summary b{font-family:Montserrat,sans-serif}
 .pill{font:700 .74rem Montserrat,sans-serif;border-radius:999px;padding:2px 10px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
 .pill.nova{background:var(--green);color:var(--on-green);border-color:var(--green)}
+.stavy .upr{margin-left:auto}
+.edit{display:grid;gap:18px;padding:4px 0 8px}.edit .up{background:var(--card);border:1.5px dashed var(--green);border-radius:var(--r);padding:14px 16px}.edit input[type=file]{font:inherit;max-width:100%}
+.hist{margin-top:14px;font-size:.88rem}.hist summary{cursor:pointer;color:var(--green);font-weight:600}.hist ul{margin:8px 0 0;padding-left:18px;display:grid;gap:8px;overflow-wrap:anywhere}
 .pill.roz{background:#f6e0cd;border-color:#e8c9ad}
 .stavy{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.stavy .btn[aria-pressed=true]{background:var(--green);color:var(--on-green);border-color:var(--green)}
 dl{display:grid;grid-template-columns:minmax(0,15em) 1fr;gap:4px 14px;margin:12px 0 0;font-size:.9rem}
@@ -181,7 +184,7 @@ const COLS=[['vytvoreno','Odesláno'],['stav','Stav'],['jmeno','Jméno'],['prijm
  ['ms_souhlas','MultiSport – souhlas se srážkou'],
  ['pp_spolecnost','Penzijní společnost'],['pp_typ','Typ produktu'],['pp_smlouva','Číslo smlouvy / účastnické číslo'],['pp_ucet','Číslo účtu (penzijní)'],['pp_banka','Kód banky (penzijní)'],['pp_vs','VS (penzijní)'],['pp_ss','SS (penzijní)'],['pp_soubor','Potvrzení (penzijní)'],
  ['dip_poskytovatel','Poskytovatel DIP'],['dip_smlouva','Číslo smlouvy / klientské číslo DIP'],['dip_ucet','Číslo účtu (DIP)'],['dip_banka','Kód banky (DIP)'],['dip_vs','VS (DIP)'],['dip_ss','SS / jiný identifikátor (DIP)'],['dip_poznamka','Poznámka pro platbu (DIP)'],['dip_soubor','Smlouva / potvrzení (DIP)'],
- ['podminky','Potvrzení podmínek'],['gdpr','Ochrana osobních údajů']];
+ ['podminky','Potvrzení podmínek'],['gdpr','Ochrana osobních údajů'],['hr_soubor','Doplněné soubory']];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const now=new Date();
@@ -218,7 +221,8 @@ function renderAll(){
   const L=['Odesláno','Jméno','Provoz','Typ','Benefit','Termín','Stav',''];
   $('all').innerHTML=f.length?f.map(z=>{const key=z._uid+'|'+z.id;const td=(i,v,c='')=>`<td data-l="${L[i]}"${c}>${v}</td>`;
     return `<tr data-u="${esc(z._uid)}" data-id="${esc(z.id)}">${td(0,esc(fmtDT(z.vytvoreno)),' class="nw"')}${td(1,`<b>${esc(z.jmeno)} ${esc(z.prijmeni)}</b>`)}${td(2,esc(z.stredisko))}${td(3,esc(z.typ))}${td(4,esc(z.typ===TYP[2]?'–':z.benefit))}${td(5,esc(z.termin),' class="nw"')}${td(6,pill(z.stav))}${td(7,`<button type="button" class="lnk" data-det="${esc(key)}" aria-expanded="${open.has(key)}">${open.has(key)?'Skrýt':'Detail'}</button>`,' class="nw"')}</tr>`+
-    (open.has(key)?`<tr class="det" data-u="${esc(z._uid)}" data-id="${esc(z.id)}"><td colspan="8"><div class="stavy" role="group" aria-label="Stav žádosti">${STAVY.map(s=>`<button type="button" class="btn ghost" data-st="${esc(s)}" aria-pressed="${z.stav===s}">${esc(lbl(s))}</button>`).join('')}</div>${detail(z)}</td></tr>`:'')}).join(''):`<tr><td colspan="8" class="empty">${ALL.length?'Filtru nic neodpovídá.':'Zatím tu nejsou žádné žádosti.'}</td></tr>`;
+    (open.has(key)?`<tr class="det" data-u="${esc(z._uid)}" data-id="${esc(z.id)}"><td colspan="8"><div class="stavy" role="group" aria-label="Stav žádosti">${STAVY.map(s=>`<button type="button" class="btn ghost" data-st="${esc(s)}" aria-pressed="${z.stav===s}">${esc(lbl(s))}</button>`).join('')}${EDIT.has(z.id)?'':'<button type="button" class="btn ghost upr" data-edit>Upravit</button>'}</div>${EDIT.has(z.id)?'<div data-slot></div>':detail(z)+hist(z)}</td></tr>`:'')}).join(''):`<tr><td colspan="8" class="empty">${ALL.length?'Filtru nic neodpovídá.':'Zatím tu nejsou žádné žádosti.'}</td></tr>`;
+  $('all').querySelectorAll('[data-slot]').forEach(s=>s.replaceWith(EDIT.get(s.closest('[data-id]').dataset.id)));
 }
 ['q','ft','fs'].forEach(id=>$(id).addEventListener('input',renderAll));
 $('grp').addEventListener('click',e=>{const a=e.target.closest('[data-g]');if(!a)return;e.preventDefault();G=a.dataset.g;renderAll()});
@@ -227,6 +231,47 @@ $('all').addEventListener('click',async e=>{const b=e.target.closest('[data-st]'
   const id=b.closest('[data-id]').dataset.id;b.disabled=true;
   try{const r=await api('/api/admin/stav',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,stav:b.dataset.st})});const z=ALL.find(x=>x.id===id);if(z)z.stav=r.stav;renderAll()}
   catch(err){b.disabled=false;$('amsg').textContent='Stav se nepodařilo změnit.'}});
+/* ---------- editing ---------- */
+const STRED=["1 – Základna KV", "3 – Witte Nejdek", "4 – Witte Ostrov", "6 – Lear I", "8 – Synthomer", "10 – ČSOB", "11 – Tchibo", "14 – ČEZ Prunéřov", "15 – Magistrát KV", "16 – ZF Electronics", "17 – ČT", "29 – Lear II", "31 – Amphenol", "32 – Pragoprojekt", "40 – Oregon", "42 – UK FTVS", "43 – Filadelfie", "44 – ČEZ Tušimice", "47 – RFE", "49 – UHKT", "50 – JSP", "51 – Allianz", "53 – Kion Dematic", "55 – Aero", "59 – Kion Pohony", "60 – Teva", "64 – Ideal II", "65 – Enterprise", "66 – Benteler", "67 – Woco", "69 – Ton", "70 – Yokohama", "71 – Veolia", "73 – Hanon", "74 – OP mobility", "75 – Orchard", "76 – Bobcat", "77 – STC", "78 – Veolia MS", "79 – ZF Aftermarket", "80 – Bekaert I", "81 – Zentiva", "82 – Cromodora", "83 – Tymphany", "84 – Semperflex", "85 – Bekaert II", "86 – Gestamp", "87 – Thermofisher", "88 – Czechcont", "89 – VVUU", "90 – Orifarm", "91 – GBenedikt", "92 – KOS", "93 – ČEPS", "94 – Kiswire", "95 – Iveco", "Centrála"];
+const MAXB=4*1024*1024; // one file per request; Netlify functions accept about 6 MB
+const EDIT=new Map(); // request id -> its open form; kept outside the table so re-rendering never loses typed text
+const PP=BEN.pp.t,DIP=BEN.dip.t;
+const EF=[['jmeno'],['prijmeni'],['email','email'],['telefon','tel'],['narozeni','date'],['nastup','date'],['stredisko',STRED],['pozice'],['typ',TYP],['termin',TERM.map(t=>t[0])],['aktualni',AKT],['benefit',Object.values(BEN).map(b=>b.t)],
+ ...['pp_spolecnost','pp_typ','pp_smlouva','pp_ucet','pp_banka','pp_vs','pp_ss'].map(k=>[k,k==='pp_typ'?['Penzijní připojištění se státním příspěvkem','Doplňkové penzijní spoření']:'text',PP]),
+ ...['dip_poskytovatel','dip_smlouva','dip_ucet','dip_banka','dip_vs','dip_ss','dip_poznamka'].map(k=>[k,'text',DIP])];
+const label=k=>(COLS.find(c=>c[0]===k)||[k,k])[1];
+function editForm(z){
+  const f=document.createElement('form');f.className='edit';f.noValidate=true;
+  const inp=([k,t='text',only])=>{const v=z[k]??'',id=`e-${z.id}-${k}`;
+    const c=Array.isArray(t)?`<select id="${id}" name="${k}">${(v===''?['',...t]:t.includes(v)?t:[v,...t]).map(o=>`<option value="${esc(o)}"${o===v?' selected':''}>${esc(o||'–')}</option>`).join('')}</select>`:`<input type="${t}" id="${id}" name="${k}" value="${esc(v)}">`;
+    return `<div class="f"${only?` data-only="${esc(only)}"`:''}><label class="l" for="${id}">${esc(label(k))}</label>${c}</div>`};
+  f.innerHTML=`<div class="f up"><label class="l" for="e-${z.id}-files">Přidat soubory k žádosti</label><input type="file" id="e-${z.id}-files" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,.gif,.doc,.docx,.xls,.xlsx"><span class="note">PDF, fotka, Word nebo Excel, každý soubor max. 4 MB. Soubory, které už u žádosti jsou, zůstanou.</span></div>
+   <div class="grid">${EF.map(inp).join('')}</div>
+   <div class="bar"><button type="submit" class="btn">Uložit úpravy</button><button type="button" class="btn ghost" data-cancel>Zrušit</button><span class="msg" role="status"></span></div>`;
+  const only=()=>f.querySelectorAll('[data-only]').forEach(d=>{const on=d.dataset.only===f.elements.benefit.value;d.hidden=!on;d.querySelectorAll('input,select').forEach(i=>i.disabled=!on)});
+  f.elements.benefit.addEventListener('change',only);only();
+  f.querySelector('[data-cancel]').addEventListener('click',()=>{EDIT.delete(z.id);renderAll()});
+  f.addEventListener('submit',async e=>{e.preventDefault();
+    const m=f.querySelector('.msg'),btn=f.querySelector('[type=submit]'),fi=f.querySelector('[type=file]'),fs=[...fi.files];
+    const say=(t,bad)=>{m.className='msg'+(bad?' err':'');m.textContent=t};
+    const big=fs.filter(x=>x.size>MAXB);if(big.length)return say(`Větší než 4 MB: ${big.map(x=>x.name).join(', ')}. Zmenši je prosím.`,1);
+    const cur=()=>ALL.find(x=>x.id===z.id)||z;
+    const send=async fd=>{fd.append('id',z.id);const r=await api('/api/admin/upravit',{method:'POST',body:fd});const i=ALL.findIndex(x=>x.id===z.id);if(i>=0)ALL[i]=r.zadost};
+    btn.disabled=true;say('Ukládám…');let done=0;
+    try{
+      const fd=new FormData();let n=0;
+      for(const i of f.elements)if(i.name&&!i.disabled&&i.value.trim()!==String(cur()[i.name]??'')){fd.append(i.name,i.value);n++}
+      if(n)await send(fd);
+      for(const x of fs){say(`Nahrávám ${done+1} z ${fs.length}: ${x.name}`);const d=new FormData();d.append('hr_soubor',x);await send(d);done++}
+      EDIT.delete(z.id);renderAll();$('amsg').textContent=n||fs.length?'Úpravy jsou uložené.':'Nic se nezměnilo.';
+    }catch(err){
+      // keep only the files that did not make it, so saving again does not upload the rest twice
+      if(done){const dt=new DataTransfer();fs.slice(done).forEach(x=>dt.items.add(x));fi.files=dt.files}
+      btn.disabled=false;if(err.message!=='auth')say((done?`Nahráno ${done} z ${fs.length}. `:'')+(err.message==='chyba'||err instanceof TypeError?'Uložení se nepovedlo. Zkus to prosím znovu.':err.message),1);else say('Přihlášení vypršelo. Přihlas se a ulož znovu.',1)}
+  });
+  return f}
+const hist=z=>(z.historie||[]).length?`<details class="hist"><summary>Historie úprav (${z.historie.length})</summary><ul>${[...z.historie].reverse().map(h=>`<li><b>${esc(fmtDT(h.kdy))}</b>${h.zmeny.map(c=>`<br>${esc(label(c.pole))}: ${esc(show(c.pole,c.pred)||'–')} → ${esc(show(c.pole,c.po)||'–')}`).join('')}${h.soubory.length?`<br>Přidané soubory: ${h.soubory.map(esc).join(', ')}`:''}</li>`).join('')}</ul></details>`:'';
+$('all').addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(!b)return;const z=ALL.find(x=>x.id===b.closest('[data-id]').dataset.id);if(!z)return;EDIT.set(z.id,editForm(z));renderAll();EDIT.get(z.id).querySelector('[type=file]').focus()});
 function table(sep){const cell=v=>{v=String(v??'').replace(/\r?\n/g,' ');return sep===';'&&/[;"]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v.replace(/\t/g,' ')};
   return [COLS.map(c=>cell(c[1])).join(sep),...filtered().map(z=>COLS.map(([k])=>cell(show(k,z[k]))).join(sep))].join('\r\n')}
 $('csv').addEventListener('click',()=>{const u=URL.createObjectURL(new Blob(['\ufeff'+table(';')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=`zadosti-benefity-${new Date().toLocaleDateString('sv')}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)});
@@ -246,7 +291,7 @@ $('lf').addEventListener('submit',async e=>{e.preventDefault();const m=$('lmsg')
     if(!r.ok)throw new Error(j.error||'Přihlášení se nepovedlo.');$('pw').value='';await load()}
   catch(err){m.textContent=err.message}
   $('lbtn').disabled=false});
-$('logout').addEventListener('click',async()=>{try{await fetch('/api/admin/logout',{method:'POST',credentials:'same-origin'})}catch(e){}ALL=[];$('all').innerHTML='';view('login')});
+$('logout').addEventListener('click',async()=>{try{await fetch('/api/admin/logout',{method:'POST',credentials:'same-origin'})}catch(e){}ALL=[];EDIT.clear();$('all').innerHTML='';view('login')});
 load();
 }
 </script>

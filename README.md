@@ -16,6 +16,7 @@ Veřejný dotazník pro zaměstnance a administrace žádostí s přihlášením
 
 - Každá žádost se uloží jako samostatný záznam s unikátním klíčem. Nic se nepřepisuje a nikdy nic nemaže, ani administrace žádosti mazat neumí.
 - Po uložení server žádost hned zpětně načte. Zaměstnanec uvidí „odesláno“ teprve tehdy, když je opravdu uložená.
+- V administraci jde žádost **upravit** a přidat k ní soubory (PDF, fotky, Word, Excel, max. 4 MB na soubor). Původní hodnoty zůstávají v historii úprav.
 - Přílohy (PDF a fotky, dohromady max. 4 MB) jsou dostupné jen po přihlášení do administrace.
 - Přihlášení platí 12 hodin. Po 8 špatných pokusech se přihlašování na 15 minut zablokuje.
 - Stránky mají `noindex`, vyhledávače je nebudou zobrazovat.

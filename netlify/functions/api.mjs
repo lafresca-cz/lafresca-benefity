@@ -4,6 +4,7 @@
 //          POST /api/admin/logout
 //          GET  /api/admin/zadosti             – all requests
 //          POST /api/admin/stav                – {id, stav} set status
+//          POST /api/admin/upravit              – multipart: id + changed fields and/or hr_soubor files
 //          GET  /api/admin/soubor?k=<key>      – download an attachment
 // Requests are never deleted: every submission gets its own unique key.
 import { getStore } from "@netlify/blobs";
@@ -16,6 +17,18 @@ const FILE_TYPES = /^(application\/pdf|image\/(jpeg|png|webp|heic|heif|gif))$/;
 const SESSION_HOURS = 12;
 const STAVY = ["Nová", "Rozpracováno", "Zpracováno"];
 const FILE_FIELDS = ["pp_soubor", "dip_soubor"];
+// admins may also attach Word and Excel files
+const OFFICE_TYPES = {
+  doc: "application/msword",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  xls: "application/vnd.ms-excel",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+};
+const EXT_TYPES = { pdf: "application/pdf", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", heic: "image/heic", heif: "image/heif", gif: "image/gif", ...OFFICE_TYPES };
+// what an admin may change; the person's own confirmations and the time of sending stay as they were
+const EDIT_FIELDS = ["jmeno", "prijmeni", "email", "telefon", "narozeni", "stredisko", "pozice", "nastup", "typ", "termin", "aktualni", "benefit",
+  "pp_spolecnost", "pp_typ", "pp_smlouva", "pp_ucet", "pp_banka", "pp_vs", "pp_ss",
+  "dip_poskytovatel", "dip_smlouva", "dip_ucet", "dip_banka", "dip_vs", "dip_ss", "dip_poznamka"];
 
 const zadosti = () => getStore({ name: "zadosti", consistency: "strong" });
 const prilohy = () => getStore({ name: "prilohy", consistency: "strong" });
@@ -80,7 +93,8 @@ async function submit(req) {
 
   const z = {};
   for (const [k, v] of fd.entries()) {
-    if (k === "web" || typeof v !== "string") continue;
+    // known fields only, so a visitor cannot write into internal ones (historie, hr_soubor…)
+    if (typeof v !== "string" || ![...EDIT_FIELDS, "ms_souhlas", "gdpr", "podminky"].includes(k)) continue;
     if (k === "podminky") (z.podminky ||= []).push(clean(v, 400));
     else z[k] = clean(v, k === "dip_poznamka" ? 1000 : 300);
   }
@@ -124,6 +138,56 @@ async function submit(req) {
   const back = await store.get(key, { type: "json" });
   if (!back || back.id !== id) return json({ ok: false, error: "Žádost se nepodařilo uložit. Zkus to prosím znovu." }, 500);
   return json({ ok: true, id });
+}
+
+async function upravit(req) {
+  let fd;
+  try { fd = await req.formData(); } catch { return json({ error: "Úpravu se nepodařilo přečíst." }, 400); }
+  const id = String(fd.get("id") || "");
+  const z = (await listAll()).find((x) => x.id === id);
+  if (!z) return json({ error: "Žádost nenalezena." }, 404);
+
+  const zmeny = [];
+  for (const k of EDIT_FIELDS) {
+    if (!fd.has(k) || typeof fd.get(k) !== "string") continue;
+    const po = clean(fd.get(k), k === "dip_poznamka" ? 1000 : 300), pred = z[k] ?? "";
+    if (po !== pred) zmeny.push({ pole: k, pred, po });
+  }
+  for (const c of zmeny) {
+    if (["jmeno", "prijmeni", "email", "stredisko", "typ", "termin"].includes(c.pole) && !c.po) return json({ error: "Jméno, příjmení, e-mail, provoz, typ a termín nesmí zůstat prázdné." }, 400);
+    if (c.pole === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.po)) return json({ error: "E-mail nevypadá správně." }, 400);
+  }
+
+  const files = [];
+  let total = 0;
+  for (const f of fd.getAll("hr_soubor")) {
+    if (typeof f === "string" || !f.size) continue;
+    total += f.size;
+    if (total > MAX_FILES_BYTES) return json({ error: "Soubor je moc velký (max. 4 MB)." }, 413);
+    const type = EXT_TYPES[(f.name.split(".").pop() || "").toLowerCase()];
+    if (!type) return json({ error: `Soubor ${clean(f.name, 80)} má nepodporovaný formát. Použij PDF, fotku, Word nebo Excel.` }, 415);
+    files.push({ f, type });
+  }
+  if (!zmeny.length && !files.length) return json({ ok: true, zadost: z });
+
+  const kdy = new Date().toISOString();
+  const st = prilohy(), nove = [];
+  for (const { f, type } of files) {
+    const name = clean(f.name, 120) || "soubor";
+    const key = `${z.key}/hr-${randomUUID()}-${name.replace(/[^\w.\-]+/g, "_")}`;
+    await st.set(key, await f.arrayBuffer(), { metadata: { name, type } });
+    nove.push({ key, name, kdy });
+  }
+  for (const c of zmeny) z[c.pole] = c.po;
+  if (nove.length) z.hr_soubor = [...(z.hr_soubor || []), ...nove];
+  // the previous values stay in the record, so what the person sent is never lost
+  z.historie = [...(z.historie || []), { kdy, zmeny, soubory: nove.map((n) => n.name) }];
+  z.zmeneno = kdy;
+  const store = zadosti();
+  await store.setJSON(z.key, z);
+  const back = await store.get(z.key, { type: "json" });
+  if (back?.historie?.at(-1)?.kdy !== kdy) return json({ error: "Úpravu se nepodařilo uložit. Zkus to prosím znovu." }, 500);
+  return json({ ok: true, zadost: back });
 }
 
 async function listAll() {
@@ -180,6 +244,8 @@ export default async (req) => {
     await store.setJSON(z.key, z);
     return json({ ok: true, stav: z.stav });
   }
+
+  if (path === "/api/admin/upravit" && m === "POST") return upravit(req);
 
   if (path === "/api/admin/soubor" && m === "GET") {
     const k = url.searchParams.get("k") || "";
